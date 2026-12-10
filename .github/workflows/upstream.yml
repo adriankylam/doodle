@@ -1,0 +1,61 @@
+# Checks every Monday for a new draw.io release. When there is one it points
+# upstream.json at it, builds, runs the smoke test and opens a PR. Merging the
+# PR deploys it (Workers Builds on main). Nothing is merged automatically.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests". PRs opened with the built-in token don't start other
+# workflows, so this job runs the same build and smoke test itself.
+name: draw.io release check
+on:
+  schedule:
+    - cron: "23 20 * * 0" # Mondays 7:23 AM Sydney (summer time)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "A specific draw.io tag (blank for the newest release)"
+        required: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Look for a new release
+        id: up
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node tools/update-upstream.mjs ${{ inputs.tag }}
+      - name: Build
+        if: steps.up.outputs.changed == 'true'
+        run: node tools/build.mjs
+      - name: Smoke test in Chrome
+        if: steps.up.outputs.changed == 'true'
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1
+          CHROME=$(which google-chrome) node .github/smoke.mjs
+      - name: Open a PR
+        if: steps.up.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: upstream/drawio
+          delete-branch: true
+          add-paths: |
+            upstream.json
+            public/licenses/drawio-LICENSE.txt
+          commit-message: "draw.io ${{ steps.up.outputs.version }}"
+          title: "draw.io ${{ steps.up.outputs.version }}"
+          assignees: ${{ github.repository_owner }}
+          body: |
+            draw.io has a new release: **v${{ steps.up.outputs.previous }} → v${{ steps.up.outputs.version }}**.
+
+            - Release notes: https://github.com/jgraph/drawio/releases/tag/v${{ steps.up.outputs.version }}
+            - Changes since our version: https://github.com/jgraph/drawio/compare/v${{ steps.up.outputs.previous }}...v${{ steps.up.outputs.version }}
+
+            This PR only changes `upstream.json` (release, download URL and checksum) and draw.io's licence copy. The build and the Chrome smoke test (draw.io starts offline under our CSP, nothing is fetched from other sites, switcher and theme work, the app reloads offline) passed in the [workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}).
+
+            Merging deploys it to Doodle.

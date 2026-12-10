@@ -1,0 +1,27 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Shared style check (mini-apps-shared)
+        run: node .github/mini-style-check.mjs
+      - name: Cache the draw.io release
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: drawio-${{ hashFiles('upstream.json') }}
+      - name: Build (fetch the pinned draw.io release, add the shared look)
+        run: node tools/build.mjs
+      - name: Smoke test in Chrome
+        run: |
+          npm install --no-save --no-package-lock playwright-core@1
+          CHROME=$(which google-chrome) node .github/smoke.mjs
+      - name: Check the Worker config
+        run: npx --yes wrangler@4 deploy --dry-run

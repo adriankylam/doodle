@@ -1,0 +1,41 @@
+Doodle (doodle.adrianlam.com)
+
+This site serves draw.io, the diagramming application.
+
+  draw.io
+  Copyright (c) JGraph Ltd and draw.io AG
+  https://www.drawio.com
+  Licensed under the Apache License, Version 2.0. A copy of the licence is at
+  /licenses/drawio-LICENSE.txt and https://www.apache.org/licenses/LICENSE-2.0
+
+  draw.io is a registered EU trademark of draw.io AG. Doodle is an
+  independent copy. It is not affiliated with, endorsed by or sponsored by
+  draw.io. The official app is at https://app.diagrams.net
+
+The draw.io files on this site are taken from the official release
+(draw.war) published by JGraph on GitHub. The release used is listed in
+/upstream.json, with the file's SHA-256 checksum, which is checked at every
+build. The icon sets and stencil libraries keep their own terms (see
+/stencils/LICENSE, /shapes/LICENSE, /img/LICENSE and /templates/LICENSE).
+
+Changes made to draw.io's files (Apache License 2.0, section 4(b)):
+
+  index.html was changed to add the adrianlam.com app switcher, theme toggle,
+  keyboard shortcuts dialog, icons, a web app manifest and two stylesheet and
+  script files (/doodle/) that adjust draw.io's interface colours to match the
+  rest of adrianlam.com and keep its dark mode in step with the theme toggle.
+  Its title, icons, theme colour and canonical link were replaced, and the
+  draw.io logo on the loading screen was replaced by the Doodle icon.
+
+  js/PreConfig.js and js/PostConfig.js, the configuration files draw.io
+  provides for self-hosted copies, were replaced. They turn on draw.io's
+  offline mode and turn off cloud storage (Google Drive, OneDrive, Dropbox,
+  GitHub, GitLab, Trello) and every feature that uses an online service
+  (export server, icon search, collaboration, logging).
+
+  service-worker.js lists the added files, with their checksums, so the app
+  also works offline.
+
+  Not served: WEB-INF/ and META-INF/ (draw.io's Java server code and its
+  configuration), source maps, and the Microsoft Teams, OneDrive and
+  monday.com integration pages. No other draw.io file is changed.
