@@ -23,13 +23,20 @@ const check = (ok, what) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if
 const shot = (page, name) => process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }) : null;
 
 // adrianlam.com only lets https://*.adrianlam.com frame its app list, so from
-// 127.0.0.1 that refusal is expected; on the real domain the list shows.
-const expected = (e) => /^Framing 'https:\/\/adrianlam\.com\/'.*frame-ancestors/.test(e);
+// 127.0.0.1 that refusal is expected; on the real domain the list shows. From
+// GitHub's runners Cloudflare may also answer adrianlam.com with a 403.
+// "Failed to load resource" messages don't name the URL, so failed responses
+// are checked by URL instead (bad, below).
+const expected = (e) => /^Framing 'https:\/\/adrianlam\.com\/'.*frame-ancestors/.test(e) ||
+  /^Refused to display 'https:\/\/adrianlam\.com\/' in a frame/.test(e) ||
+  /^Failed to load resource/.test(e);
 
 async function open(url, opts = {}, context = browser) {
   const page = await context.newPage({ viewport: { width: 1280, height: 800 }, ...opts });
   const errors = [];
   const outside = [];
+  const bad = [];
+  page.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(ORIGIN)) bad.push(`${r.status()} ${r.url()}`); });
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("request", (r) => {
@@ -38,13 +45,13 @@ async function open(url, opts = {}, context = browser) {
   });
   await page.goto(url);
   await page.waitForFunction(() => window.Doodle && Doodle.ui() && document.querySelector(".geDiagramContainer"), null, { timeout: 60000 });
-  return { page, errors, outside };
+  return { page, errors, outside, bad };
 }
 
 try {
   // 1. draw.io starts, in offline mode, with every online service off, even
   //    when the address asks for them.
-  const { page, errors, outside } = await open(BASE + "?offline=0&stealth=0&gapi=1&od=1&db=1&gh=1&gl=1&tr=1");
+  const { page, errors, outside, bad } = await open(BASE + "?offline=0&stealth=0&gapi=1&od=1&db=1&gh=1&gl=1&tr=1");
   const params = await page.evaluate(() => ({ ...urlParams }));
   check(params.offline === "1" && params.stealth === "1" && params.lockdown === "1", "offline, stealth and lockdown forced on");
   check(["gapi", "od", "db", "gh", "gl", "tr"].every((k) => params[k] === "0"), "Google Drive, OneDrive, Dropbox, GitHub, GitLab, Trello off");
@@ -108,6 +115,7 @@ try {
   await page.evaluate(() => Doodle.ui().setAndPersistDarkMode("auto"));
   check(await page.evaluate(() => MiniTheme.get()) === "system", "draw.io's automatic setting -> shared system mode");
 
+  check(bad.length === 0, `no failed requests to the site${bad.length ? ": " + bad.join(" | ") : ""}`);
   check(outside.length === 0, `nothing fetched from other sites${outside.length ? ": " + outside.join(" | ") : ""}`);
   const csp = errors.filter((e) => /Content Security Policy|Refused to/i.test(e) && !expected(e));
   check(csp.length === 0, `no CSP violations${csp.length ? ": " + csp.join(" | ") : ""}`);
