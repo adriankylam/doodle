@@ -201,4 +201,7 @@ html[data-mini-solo] .geEditor > .geMenubarContainer > .geMenubar { right: auto;
    (draw.io still warns before leaving with unsaved changes). */
 @media (max-width: 480px) {
   .geEditor > .geMenubarContainer > .geMenubar > .geStatus { display: none; }
+  /* Fonts differ in width between systems: tighter menus so Help stays
+     clear of the switcher on a 360-390px phone. */
+  .geEditor > .geMenubarContainer > .geMenubar > .geItem { padding: 4px 5px; font-size: 13.5px; }
 }
