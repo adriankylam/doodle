@@ -72,23 +72,122 @@ table.mxPopupMenu {
   font-family: var(--mini-font);
 }
 
-/* draw.io's own logo button in the top-left corner: replaced by the Doodle
-   icon (draw.io asks that its logo isn't used in ways that suggest
-   endorsement). */
-.geEditor .geAppIcon,
-.geEditor .geAppIcon:hover {
-  background-image: url("../icons/icon.v1.svg") !important;
-  background-size: contain !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  background-color: transparent !important;
-}
-
 /* No GitHub links (adrianlam.com rule): draw.io's footer link to its repo. */
 .geEditor a[href^="https://github.com/jgraph"] { display: none !important; }
 
 /* The splash while draw.io loads. */
 #geInfo .geSplashLogo { border-radius: 16px; }
+
+/* ---- Header: the shared icon + name, like the other apps -------------------
+   draw.io's header is its logo (left), the diagram's name (top row) and the
+   menus (second row). The Doodle brand (shared .mini-brand, in the body
+   block) takes the logo's place; the diagram's name follows it after a
+   slash, and the menus line up under the name. doodle.js measures the brand
+   into --doodle-brand-w so the file name always starts after it. */
+.geEditor .geAppIcon { display: none !important; }
+.doodle-brand {
+  position: fixed;
+  top: 9px;
+  left: 16px;
+  z-index: 3;
+}
+.doodle-brand .mini-brand-name {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--mini-text);
+}
+.geMenubarContainer > .geFilenameContainer {
+  left: calc(16px + var(--doodle-brand-w, 104px) + 10px) !important;
+  top: 9px !important;
+  display: flex;
+  align-items: center;
+}
+.geMenubarContainer > .geFilenameContainer::before {
+  content: "/";
+  color: var(--mini-line);
+  font-size: 20px;
+  margin-right: 8px;
+}
+.geEditor .geFilename {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mini-muted);
+  padding-top: 0;
+  border-radius: 6px;
+}
+.geEditor .geFilename:hover { color: var(--mini-text); background: var(--mini-surface-2); }
+/* Menu names line up with the brand name (16px margin + 28px icon + 8px gap). */
+.geEditor > .geMenubarContainer > .geMenubar { padding-left: 40px; }
+/* Menus keep their width; the "Unsaved changes" note shrinks instead. */
+.geEditor > .geMenubarContainer > .geMenubar > .geItem:not(.geStatus) { flex: none; }
+.geEditor > .geMenubarContainer > .geMenubar > .geStatus { min-width: 0; flex: 0 1 auto; white-space: nowrap; text-overflow: ellipsis; }
+.geEditor > .geMenubarContainer > .geMenubar > .geItem {
+  border-radius: 6px;
+  color: var(--mini-text);
+}
+.geEditor > .geMenubarContainer > .geMenubar > .geItem:hover { background: var(--mini-surface-2); }
+html[data-mini-solo] .doodle-brand { display: none; }
+html[data-mini-solo] .geMenubarContainer > .geFilenameContainer { left: 16px !important; }
+html[data-mini-solo] .geMenubarContainer > .geFilenameContainer::before { content: none; }
+html[data-mini-solo] .geEditor > .geMenubarContainer > .geMenubar { padding-left: 4px; }
+
+/* ---- Controls: rounded, accent-blue primary buttons, soft menus ---------- */
+.geEditor .geBtn,
+.geDialog .geBtn {
+  border-radius: 8px;
+  font-weight: 600;
+}
+.geEditor .gePrimaryBtn,
+.geDialog .gePrimaryBtn,
+.geEditor .geBtn.gePrimaryBtn,
+.geDialog .geBtn.gePrimaryBtn {
+  background: var(--mini-accent) !important;
+  color: var(--mini-accent-text) !important;
+  border-color: var(--mini-accent) !important;
+}
+.geEditor .gePrimaryBtn:hover:not([disabled]),
+.geDialog .gePrimaryBtn:hover:not([disabled]) { background: var(--mini-accent-hover) !important; }
+.geSidebarFooter .gePrimaryBtn { border-radius: 999px; }
+.geEditor .geToolbar .geButton,
+.geEditor .geToolbar a { border-radius: 6px; }
+html body div.mxPopupMenu,
+html body.geDarkMode.geEditor div.mxPopupMenu {
+  border-radius: var(--mini-radius);
+  border: 1px solid var(--mini-line);
+  background: var(--mini-surface);
+  box-shadow: var(--mini-shadow);
+}
+.geDialog,
+html div.mxWindow {
+  border-radius: 14px;
+  border: 1px solid var(--mini-line);
+  box-shadow: var(--mini-shadow);
+}
+.geEditor input[type=text],
+.geEditor input[type=number],
+.geEditor select,
+.geDialog input[type=text],
+.geDialog select,
+.geDialog textarea { border-radius: 6px; }
+
+/* Format panel tabs (Diagram / Style / Text / Arrange): flat, with the
+   active one underlined in the accent, like the apps' tab bars. */
+.geEditor .geFormatTitle,
+.geEditor .geFormatTitle.geActiveFormatTitle {
+  background: transparent;
+  border-left-style: none;
+  border-bottom: 1px solid var(--mini-line);
+  color: var(--mini-muted);
+}
+.geEditor .geFormatTitle.geActiveFormatTitle {
+  color: var(--mini-text);
+  border-bottom: 2px solid var(--mini-accent);
+}
+
+/* Page tabs at the bottom: the current page in the accent. */
+.geEditor .gePageTab.geActivePage,
+.geEditor .geActivePage { color: var(--mini-accent); }
 
 /* Room for the shared app switcher (32px, fixed in the top-right corner) at
    the right of draw.io's menu bar, which draw.io positions absolutely. */
@@ -98,3 +197,8 @@ table.mxPopupMenu {
   box-sizing: border-box;
 }
 html[data-mini-solo] .geEditor > .geMenubarContainer > .geMenubar { right: auto; max-width: none; }
+/* Phones: no room for draw.io's "Unsaved changes" note beside the menus
+   (draw.io still warns before leaving with unsaved changes). */
+@media (max-width: 480px) {
+  .geEditor > .geMenubarContainer > .geMenubar > .geStatus { display: none; }
+}

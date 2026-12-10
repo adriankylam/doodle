@@ -51,6 +51,20 @@
     try { ui.setAndPersistDarkMode(toDrawio(e.detail.mode)); } finally { syncing = false; }
   });
 
+  // The header: draw.io's file name starts after the brand, whose width
+  // depends on the font and on whether the name shows (phones hide it).
+  function measureBrand() {
+    var b = document.querySelector(".doodle-brand");
+    if (!b) return;
+    var w = Math.ceil(b.getBoundingClientRect().width);
+    if (w) document.documentElement.style.setProperty("--doodle-brand-w", w + "px");
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    measureBrand();
+    window.addEventListener("resize", measureBrand);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureBrand);
+  });
+
   // ui() is for the smoke test and for poking at the editor from the console.
   window.Doodle = { hook: hook, ui: function () { return ui; } };
 })();

@@ -79,8 +79,10 @@ try {
   check(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--mini-accent").trim() !== ""), "live shared stylesheet loaded");
   const panel = await page.evaluate(() => getComputedStyle(document.querySelector(".geEditor")).backgroundColor);
   check(panel === "rgb(255, 255, 255)", `draw.io panels use the shared surface (${panel})`);
-  const icon = await page.evaluate(() => getComputedStyle(document.querySelector(".geAppIcon")).backgroundImage);
-  check(/icons\/icon\.v1\.svg/.test(icon), "Doodle icon in place of draw.io's logo");
+  check(await page.locator(".doodle-brand").isVisible() && !(await page.locator(".geAppIcon").isVisible()), "Doodle icon + name in place of draw.io's logo");
+  check((await page.locator(".doodle-brand .mini-brand-name").innerText()) === "Doodle", "header says Doodle");
+  const gap = await page.evaluate(() => document.querySelector(".geFilename").getBoundingClientRect().left - document.querySelector(".doodle-brand").getBoundingClientRect().right);
+  check(gap > 4 && gap < 60, `diagram name follows the brand (${Math.round(gap)}px gap)`);
   const overlap = await page.evaluate(() => {
     const s = document.querySelector(".mini-apps summary").getBoundingClientRect();
     return [...document.querySelectorAll(".geMenubarContainer *, .geToolbarContainer a, .geToolbarContainer button")]
