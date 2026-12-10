@@ -22,6 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The write token isn't left in .git/config for the build and the
+          # smoke test (which run the downloaded release); the PR step gets
+          # it on its own.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +34,9 @@ jobs:
         id: up
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/update-upstream.mjs ${{ inputs.tag }}
+          TAG: ${{ inputs.tag }}
+        # The tag goes through an environment variable, never pasted into the script.
+        run: node tools/update-upstream.mjs $TAG
       - name: Build
         if: steps.up.outputs.changed == 'true'
         run: node tools/build.mjs
@@ -40,7 +47,7 @@ jobs:
           CHROME=$(which google-chrome) node .github/smoke.mjs
       - name: Open a PR
         if: steps.up.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
         with:
           branch: upstream/drawio
           delete-branch: true
