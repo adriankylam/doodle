@@ -1,0 +1,13 @@
+// Cloudflare Workers with static assets (no Worker script). Workers Builds
+// runs `node tools/build.mjs` (fetches the pinned draw.io release and adds
+// the shared look) and deploys dist/ from main.
+{
+  "name": "doodle",
+  "compatibility_date": "2026-12-01",
+  // Serve only on the custom domain: no *.workers.dev address or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist"
+  }
+}

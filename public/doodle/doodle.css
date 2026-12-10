@@ -1,0 +1,100 @@
+/* Doodle (doodle.adrianlam.com): draw.io in the shared adrianlam.com look.
+ *
+ * draw.io colours its interface with CSS custom properties, each with a light
+ * and a dark value (--x and --dark-x, combined with light-dark()). The shared
+ * tokens (--mini-*) already switch between light and dark with the shared
+ * theme toggle, and doodle.js keeps draw.io's dark mode on the same setting,
+ * so both values point at the same token. Diagrams themselves keep their own
+ * colours. Loaded after draw.io's grapheditor.css.
+ */
+:root {
+  --doodle-selected: color-mix(in srgb, var(--mini-accent) 16%, var(--mini-surface));
+  --doodle-selected-hover: color-mix(in srgb, var(--mini-accent) 24%, var(--mini-surface));
+  --doodle-active: color-mix(in srgb, var(--mini-text) 18%, var(--mini-surface));
+
+  --ge-panel-color: var(--mini-surface);
+  --ge-dark-panel-color: var(--mini-surface);
+  --toolbar-color: var(--mini-surface);
+  --dark-toolbar-color: var(--mini-surface);
+  --dark-header-color: var(--mini-surface);
+  --workspace-color: var(--mini-bg);
+  --dark-color: var(--mini-bg);
+  --inactive-color: var(--mini-surface-2);
+  --active-color: var(--doodle-active);
+  --dark-inverse-active-color: var(--doodle-active);
+  --highlight-color: var(--mini-surface-2);
+  --dark-highlight-color: var(--mini-surface-2);
+  --border-color: var(--mini-line);
+  --dark-border-color: var(--mini-line);
+  --text-color: var(--mini-text);
+  --dark-text-color: var(--mini-text);
+  --strong-text-color: var(--mini-text);
+  --dark-strong-text-color: var(--mini-text);
+  --secondary-text-color: var(--mini-muted);
+  --dark-secondary-text-color: var(--mini-muted);
+  --faint-text-color: var(--mini-muted);
+  --dark-faint-text-color: var(--mini-muted);
+
+  --dialog-color: var(--mini-surface);
+  --dark-dialog-color: var(--mini-surface);
+  --field-color: var(--mini-surface);
+  --dark-field-color: var(--mini-surface);
+  --field-border-color: var(--mini-line);
+  --dark-field-border-color: var(--mini-line);
+  --card-color: var(--mini-surface);
+  --dark-card-color: var(--mini-surface-2);
+  --soft-color: var(--mini-surface-2);
+  --dark-soft-color: var(--mini-surface-2);
+  --soft-hover-color: var(--mini-surface-2);
+  --dark-soft-hover-color: var(--mini-surface-2);
+  --scrollbar-color: var(--mini-line);
+  --dark-scrollbar-color: var(--mini-line);
+
+  --primary-color: var(--doodle-selected);
+  --primary-hover-color: var(--doodle-selected-hover);
+  --accent-color: var(--doodle-selected);
+  --accent-hover-color: var(--doodle-selected-hover);
+  --dark-accent-color: var(--doodle-selected);
+  --dark-active-accent-color: var(--doodle-selected-hover);
+  --accent-text-color: var(--mini-accent);
+  --dark-accent-text-color: var(--mini-accent);
+  --focus-color: var(--mini-accent);
+  --dark-focus-color: var(--mini-accent);
+  --selected-color: var(--doodle-selected);
+  --selected-hover-color: var(--doodle-selected-hover);
+}
+
+.geEditor,
+.geEditor .geMenubar,
+.mxWindow,
+.geDialog,
+table.mxPopupMenu {
+  font-family: var(--mini-font);
+}
+
+/* draw.io's own logo button in the top-left corner: replaced by the Doodle
+   icon (draw.io asks that its logo isn't used in ways that suggest
+   endorsement). */
+.geEditor .geAppIcon,
+.geEditor .geAppIcon:hover {
+  background-image: url("../icons/icon.v1.svg") !important;
+  background-size: contain !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  background-color: transparent !important;
+}
+
+/* No GitHub links (adrianlam.com rule): draw.io's footer link to its repo. */
+.geEditor a[href^="https://github.com/jgraph"] { display: none !important; }
+
+/* The splash while draw.io loads. */
+#geInfo .geSplashLogo { border-radius: 16px; }
+
+/* Room for the shared app switcher (32px, fixed in the top-right corner) at
+   the right of draw.io's menu bar, which draw.io positions absolutely. */
+.geEditor > .geMenubarContainer > .geMenubar {
+  right: 52px;
+  max-width: calc(100% - 56px);
+  box-sizing: border-box;
+}
+html[data-mini-solo] .geEditor > .geMenubarContainer > .geMenubar { right: auto; max-width: none; }

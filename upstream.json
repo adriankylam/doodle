@@ -1,0 +1,10 @@
+{
+  "repo": "jgraph/drawio",
+  "version": "32.8.3",
+  "tag": "v32.8.3",
+  "commit": "9d42d1cbb3b3043971f8fbebf5b2e932db154897",
+  "asset": "draw.war",
+  "url": "https://github.com/jgraph/drawio/releases/download/v32.8.3/draw.war",
+  "sha256": "2aaaa5f736f2db4ab25c24ded49869d00a631856bc7f54bb23a22478fbf65470",
+  "size": 54537157
+}
