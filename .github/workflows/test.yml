@@ -1,16 +1,20 @@
 name: test
 on:
-  # Pushes to main, plus every PR. A plain "push:" also ran every PR branch push a
-  # second time, for the same commit.
+  # Pushes to main, plus every PR (a plain "push:" ran every branch push, and
+  # PR pushes twice). Changes that only touch docs (Markdown, docs/, the
+  # licence, Dependabot's config) skip the run: nothing in them is tested.
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE*', '.github/dependabot.yml', '.gitignore']
   workflow_dispatch:
 
-# A newer push to the same PR cancels the run still going for the older one.
+# A newer push to the same PR (or to main) cancels the run still going for
+# the older one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 # The jobs only read the code; the token can't write to the repo.
 permissions:
   contents: read
@@ -18,11 +22,22 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+      # npm's download cache (playwright-core, wrangler), kept a week, so most runs
+      # don't download them again. --prefer-offline below uses it.
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - name: Cache npm downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-${{ steps.week.outputs.week }}-
       - name: Shared style check (mini-apps-shared)
         run: node .github/mini-style-check.mjs
       - name: Cache the draw.io release
@@ -34,7 +49,7 @@ jobs:
         run: node tools/build.mjs
       - name: Smoke test in Chrome
         run: |
-          npm install --no-save --no-package-lock playwright-core@1
+          npm install --prefer-offline --no-save --no-package-lock playwright-core@1
           CHROME=$(which google-chrome) node .github/smoke.mjs
       - name: Check the Worker config
-        run: npx --yes wrangler@4 deploy --dry-run
+        run: npx --yes --prefer-offline wrangler@4 deploy --dry-run
