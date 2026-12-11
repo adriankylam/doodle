@@ -1,7 +1,16 @@
 name: test
 on:
+  # Pushes to main, plus every PR. A plain "push:" also ran every PR branch push a
+  # second time, for the same commit.
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A newer push to the same PR cancels the run still going for the older one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 # The jobs only read the code; the token can't write to the repo.
 permissions:
   contents: read
