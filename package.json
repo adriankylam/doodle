@@ -1,0 +1,11 @@
+{
+  "name": "doodle",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs",
+    "dev": "node tools/build.mjs && node tools/serve.mjs",
+    "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run"
+  }
+}
