@@ -85,6 +85,9 @@ table.mxPopupMenu {
    slash, and the menus line up under the name. doodle.js measures the brand
    into --doodle-brand-w so the file name always starts after it. */
 .geEditor .geAppIcon { display: none !important; }
+/* The app switcher (shared stylesheet) sits on the same centre line as the
+   Doodle icon: 9px down + half of the 28px icon. */
+:root { --app-icon-mid: 23px; }
 .doodle-brand {
   position: fixed;
   top: 9px;
@@ -189,7 +192,7 @@ html div.mxWindow {
 .geEditor .gePageTab.geActivePage,
 .geEditor .geActivePage { color: var(--mini-accent); }
 
-/* Room for the shared app switcher (32px, fixed in the top-right corner) at
+/* Room for the shared app switcher (28px, fixed in the top-right corner) at
    the right of draw.io's menu bar, which draw.io positions absolutely. */
 .geEditor > .geMenubarContainer > .geMenubar {
   right: 52px;
