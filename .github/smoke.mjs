@@ -56,6 +56,8 @@ try {
   check(params.offline === "1" && params.stealth === "1" && params.lockdown === "1", "offline, stealth and lockdown forced on");
   check(["gapi", "od", "db", "gh", "gl", "tr"].every((k) => params[k] === "0"), "Google Drive, OneDrive, Dropbox, GitHub, GitLab, Trello off");
   check(await page.evaluate(() => window.EXPORT_URL === null && !EditorUi.enableLogging), "no export server, no logging");
+  check(await page.evaluate(() => [...document.querySelectorAll('script[src*="mini-stats"]')].every((s) => s.dataset.paths === "only")),
+    "page-view counter (if loaded) sends paths only");
   check(await page.evaluate(() => Doodle.ui().isOffline() && !Doodle.ui().isRemoteExportEnabled()), "draw.io reports offline, no remote export");
   const title = await page.title();
   check(/^(Untitled Diagram - )?Doodle$/.test(title), `window title says Doodle (${title})`);
