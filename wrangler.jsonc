@@ -3,7 +3,7 @@
 // the shared look) and deploys dist/ from main.
 {
   "name": "doodle",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-09",
   // Serve only on the custom domain: no *.workers.dev address or preview URLs.
   "workers_dev": false,
   "preview_urls": false,
