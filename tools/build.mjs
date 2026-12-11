@@ -178,6 +178,10 @@ const head = block("head");
 const body = block("body");
 const miniJs = (head.match(/shared\/(mini\.\d+\.\d+\.\d+\.js)/) || [])[1];
 if (!miniJs || !existsSync(join(PUB, "shared", miniJs))) throw new Error("head block must load a shared/mini.X.Y.Z.js that exists in public/shared/");
+// Page views only: data-paths="only" sends the path and nothing after # or ?
+// (draw.io keeps file names there), and never an event.
+const statsJs = (head.match(/shared\/(mini-stats\.\d+\.\d+\.\d+\.js)" data-paths="only"/) || [])[1];
+if (statsJs && !existsSync(join(PUB, "shared", statsJs))) throw new Error(`head block loads shared/${statsJs}, which isn't in public/shared/`);
 
 let page = files.get("index.html").toString("utf8");
 page = replaceOnce(page, /<title>[^<]*<\/title>/, `<title>${APP_NAME}</title>`, "<title>");
@@ -208,7 +212,7 @@ writeFileSync(join(DIST, "index.html"), page);
 //    so our changed and added files get their own checksums and offline use
 //    picks them up when they change.
 let sw = files.get("service-worker.js").toString("utf8");
-const ours = ["js/PreConfig.js", "js/PostConfig.js", `shared/${miniJs}`, ...Object.values(hashed).map((f) => `${APP}/${f}`),
+const ours = ["js/PreConfig.js", "js/PostConfig.js", `shared/${miniJs}`, ...(statsJs ? [`shared/${statsJs}`] : []), ...Object.values(hashed).map((f) => `${APP}/${f}`),
   "icons/icon.v1.svg", "icons/favicon.v1.ico", "manifest.webmanifest"];
 const entry = (url) => `  {"url":"${url}","revision":"${md5(readFileSync(join(DIST, url)))}"},\n`;
 sw = replaceOnce(sw, /\{"url":"index\.html","revision":"[0-9a-f]{32}-([^"]+)"\}/,

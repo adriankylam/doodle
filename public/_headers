@@ -13,7 +13,8 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # Content Security Policy. Nothing you draw leaves the browser:
-# - connect-src 'self': the page can only fetch from this site. draw.io's
+# - connect-src 'self': the page can only fetch from this site (plus the
+#   page-view counter, below). draw.io's
 #   cloud storage, export server, icon search, AI and logging endpoints are
 #   switched off in js/PreConfig.js, and this blocks them even if a setting
 #   is missed. Opening a diagram from a URL is blocked too.
@@ -25,11 +26,13 @@
 # - style-src 'unsafe-inline': draw.io styles its interface inline.
 # - worker-src blob:: draw.io's layout and export workers; 'self' for its
 #   offline service worker.
-# - adrianlam.com: the live shared stylesheet and the app switcher iframe.
-# No analytics: diagrams can be private, so the page is sent with
-# no-transform and Cloudflare's Web Analytics beacon isn't injected.
+# - adrianlam.com: the live shared stylesheet, the app switcher iframe, and
+#   (connect-src) the page-view counter at adrianlam.com/a/e. It loads with
+#   data-paths="only": just the path, never what's after # or ?, never events.
+#   Diagrams can be private, so nothing about them is sent, and the page is
+#   sent with no-transform so Cloudflare's Web Analytics beacon isn't injected.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'{{SCRIPT_HASHES}} 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; frame-src 'self' blob: https://adrianlam.com; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'{{SCRIPT_HASHES}} 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://adrianlam.com; frame-src 'self' blob: https://adrianlam.com; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
