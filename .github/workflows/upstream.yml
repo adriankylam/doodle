@@ -21,13 +21,13 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The write token isn't left in .git/config for the build and the
           # smoke test (which run the downloaded release); the PR step gets
           # it on its own.
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Look for a new release
@@ -47,7 +47,7 @@ jobs:
           CHROME=$(which google-chrome) node .github/smoke.mjs
       - name: Open a PR
         if: steps.up.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7.0.11
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: upstream/drawio
           delete-branch: true
