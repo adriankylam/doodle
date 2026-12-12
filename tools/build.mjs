@@ -200,7 +200,7 @@ for (const [re, what] of [
 // The splash shows our dog instead of draw.io's logo (draw.io asks that its
 // logo isn't used in ways that suggest endorsement).
 page = replaceOnce(page, /<svg class="geSplashLogo"[\s\S]*?<\/svg>/,
-  `<img class="geSplashLogo" src="icons/icon.v1.svg" alt="${APP_NAME}" width="72" height="72">`, "splash logo");
+  `<img class="geSplashLogo" src="icons/icon.v2.svg" alt="${APP_NAME}" width="72" height="72">`, "splash logo");
 // Before bootstrap.js, so MiniTheme exists when draw.io reads PreConfig.js,
 // and after grapheditor.css, so our colours win.
 page = insertAt(page, `<script src="js/bootstrap.js"></script>`, head.trimStart(), "before");
@@ -213,7 +213,7 @@ writeFileSync(join(DIST, "index.html"), page);
 //    picks them up when they change.
 let sw = files.get("service-worker.js").toString("utf8");
 const ours = ["js/PreConfig.js", "js/PostConfig.js", `shared/${miniJs}`, ...(statsJs ? [`shared/${statsJs}`] : []), ...Object.values(hashed).map((f) => `${APP}/${f}`),
-  "icons/icon.v1.svg", "icons/favicon.v1.ico", "manifest.webmanifest"];
+  "icons/icon.v2.svg", "icons/favicon.v2.ico", "manifest.webmanifest"];
 const entry = (url) => `  {"url":"${url}","revision":"${md5(readFileSync(join(DIST, url)))}"},\n`;
 sw = replaceOnce(sw, /\{"url":"index\.html","revision":"[0-9a-f]{32}-([^"]+)"\}/,
   (_, v) => `{"url":"index.html","revision":"${md5(Buffer.from(page))}-${v}"}`, "index.html entry in service-worker.js");
