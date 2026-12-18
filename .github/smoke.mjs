@@ -110,7 +110,9 @@ try {
   await page.evaluate(() => MiniTheme.set("dark"));
   check(await page.evaluate(() => document.body.classList.contains("geDarkMode")), "dark toggle -> draw.io dark mode");
   const dark = await page.evaluate(() => getComputedStyle(document.querySelector(".geEditor")).backgroundColor);
-  check(dark === "rgb(26, 30, 37)", `dark panels are the shared dark surface (${dark})`);
+  // The shared dark surface comes from the live stylesheet (Kennel > Sites > Style can change it).
+  const surface = await page.evaluate(() => { const t = document.createElement("div"); t.style.background = "var(--mini-surface)"; document.body.append(t); const c = getComputedStyle(t).backgroundColor; t.remove(); return c; });
+  check(dark === surface, `dark panels are the shared dark surface (${dark}, expected ${surface})`);
   await shot(page, "dark");
   await page.evaluate(() => MiniTheme.set("light"));
   check(await page.evaluate(() => !document.body.classList.contains("geDarkMode")), "light toggle -> draw.io light mode");

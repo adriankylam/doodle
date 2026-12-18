@@ -4,7 +4,7 @@
  * public/drawio/PreConfig.js; draw.io {{VERSION}}.
  *
  * Everything stays in the browser:
- *  - offline=1 is draw.io's offline app: files are saved to this device or to
+ *  - offline=1 (except in embed mode, below) is draw.io's offline app: files are saved to this device or to
  *    the browser's own storage, never to a cloud service, and its service
  *    worker keeps the app working without a connection.
  *  - stealth=1 and lockdown=1 turn off every feature that calls an online
@@ -21,6 +21,12 @@
     gapi: '0', od: '0', db: '0', gh: '0', gl: '0', tr: '0',
     sync: 'manual', splash: '0', plugins: '0'
   };
+  // Embed mode (?embed=1, used by Scout's page editor): the diagram goes back to
+  // the page that opened Doodle, so there is no file to store. draw.io treats its
+  // offline app as "standalone" and then hides the embed Save & Exit buttons, so
+  // offline stays off here; stealth, lockdown and the CSP still block every
+  // online service.
+  if (urlParams.embed === '1') force.offline = '0';
   for (var k in force) urlParams[k] = force[k];
 
   // Dark mode follows the shared light / dark / system toggle
