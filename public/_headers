@@ -34,8 +34,11 @@
 #   data-paths="only": just the path, never what's after # or ?, never events.
 #   Diagrams can be private, so nothing about them is sent, and the page is
 #   sent with no-transform so Cloudflare's Web Analytics beacon isn't injected.
+# - frame-ancestors: only Doodle itself and Scout, whose page editor opens Doodle
+#   in embed mode (?embed=1&proto=json) to draw diagrams. The diagram goes back
+#   to Scout by postMessage; Doodle still connects nowhere else.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'{{SCRIPT_HASHES}} 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://adrianlam.com; frame-src 'self' blob: https://adrianlam.com; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'{{SCRIPT_HASHES}} 'unsafe-eval' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://adrianlam.com; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://adrianlam.com; frame-src 'self' blob: https://adrianlam.com; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://scout.adrianlam.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
