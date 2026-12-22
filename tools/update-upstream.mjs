@@ -35,12 +35,37 @@ async function get(url, as = "json") {
 }
 
 const tag = process.argv[2];
-const release = await get(tag ? `${api}/releases/tags/${tag}` : `${api}/releases/latest`);
-if (release.draft || release.prerelease) throw new Error(`${release.tag_name} is a draft or prerelease`);
-if (release.tag_name === current.tag) { output({ changed: false, version: current.version }); process.exit(0); }
+const WAR = "draw.war";
+const warOf = (r) => (r.assets || []).find((a) => a.name === WAR);
+const isOut = (r) => !r.draft && !r.prerelease;
 
-const asset = release.assets.find((a) => a.name === "draw.war");
-if (!asset) throw new Error(`${release.tag_name} has no draw.war asset`);
+// The newest release that has a draw.war. A release can be published before (or without) its
+// draw.war, so a new one that lacks it is skipped with a warning and looked at again next week.
+async function newest() {
+  const latest = await get(`${api}/releases/latest`);
+  if (warOf(latest)) return latest;
+  const names = (latest.assets || []).map((a) => a.name).join(", ") || "none";
+  const days = (Date.now() - Date.parse(latest.published_at)) / 86400000;
+  console.log(`::warning::${latest.tag_name} has no ${WAR} (its files: ${names}). Using the newest release that has one.`);
+  const list = await get(`${api}/releases?per_page=30`);
+  const found = list.filter((r) => isOut(r) && warOf(r)).sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at))[0];
+  // Fail once it looks permanent, so draw.io dropping or renaming the file doesn't go unnoticed.
+  if (!found || (found.tag_name === current.tag && days > 30)) throw new Error(`No newer draw.io release has ${WAR} (${latest.tag_name} has: ${names})`);
+  return found;
+}
+
+const release = tag ? await get(`${api}/releases/tags/${tag}`) : await newest();
+if (!isOut(release)) throw new Error(`${release.tag_name} is a draft or prerelease`);
+if (release.tag_name === current.tag || (!tag && older(release.tag_name, current.tag))) { output({ changed: false, version: current.version }); process.exit(0); }
+
+function older(a, b) {
+  const [x, y] = [a, b].map((v) => v.replace(/^v/, "").split(".").map(Number));
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);
+  return false;
+}
+
+const asset = warOf(release);
+if (!asset) throw new Error(`${release.tag_name} has no ${WAR} asset`);
 console.log(`Downloading ${asset.browser_download_url}`);
 const war = await get(asset.browser_download_url, "buffer");
 const sha256 = createHash("sha256").update(war).digest("hex");
