@@ -7,5 +7,8 @@
     "test": "node tools/build.mjs",
     "dev": "node tools/build.mjs && node tools/serve.mjs",
     "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run"
+  },
+  "devDependencies": {
+    "wrangler": "4.176.0"
   }
 }

@@ -52,4 +52,6 @@ jobs:
           npm install --prefer-offline --no-save --no-package-lock playwright-core@1
           CHROME=$(which google-chrome) node .github/smoke.mjs
       - name: Check the Worker config
-        run: npx --yes --prefer-offline wrangler@4 deploy --dry-run
+        run: |
+          npm ci --prefer-offline --no-audit --no-fund
+          npx wrangler deploy --dry-run
