@@ -9,6 +9,6 @@
     "check": "node .github/mini-style-check.mjs && npx --yes wrangler@4 deploy --dry-run"
   },
   "devDependencies": {
-    "wrangler": "4.176.0"
+    "wrangler": "4.177.0"
   }
 }
